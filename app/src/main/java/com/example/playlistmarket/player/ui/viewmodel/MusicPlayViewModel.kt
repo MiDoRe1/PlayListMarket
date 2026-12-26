@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.parameter.parametersOf
@@ -50,11 +51,12 @@ class MusicPlayViewModel(
     private var playlists = mutableListOf<Playlist>()
 
     private suspend fun updateTimer() {
-        if (playerStatus.value is State.Playing) {
-            delay(TIME_IN_MILLISECOND_TO_UPDATE_PLAY_TIMER)
+        delay(TIME_IN_MILLISECOND_TO_UPDATE_PLAY_TIMER)
+        if (mediaPlayerWorker.status == MediaPlayerWorker.CurrentStatusOfPlayer.PLAY) {
             val currentTime = mediaPlayerWorker.currentPosition
             currentTrackTime = convertMillisecondsInNeededStringFormat(currentTime.toLong())
-            playerStatus.postValue(State.Playing(currentTrackTime))
+            playerStatus.value = State.Playing(currentTrackTime)
+            Log.d("Hunting", "updateTimer: $currentTrackTime")
         }
     }
 
@@ -135,10 +137,10 @@ class MusicPlayViewModel(
         mediaPlayerWorker.play()
         if (mediaPlayerWorker.status == MediaPlayerWorker.CurrentStatusOfPlayer.PLAY) {
             playerStatus.postValue(State.Playing(currentTrackTime))
+            updateTimerJob?.cancel()
             updateTimerJob = viewModelScope.launch {
-                while(mediaPlayerWorker.status == MediaPlayerWorker.CurrentStatusOfPlayer.PLAY){
-                    Log.d("Music", mediaPlayerWorker.status.toString())
-                    delay(TIME_IN_MILLISECOND_TO_UPDATE_PLAY_TIMER)
+                while (isActive && mediaPlayerWorker.status == MediaPlayerWorker.CurrentStatusOfPlayer.PLAY) {
+                    Log.d("Hunting", "PlayMusic: ${mediaPlayerWorker.status}")
                     updateTimer()
                 }
             }

@@ -14,6 +14,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.playlistmarket.R
 import com.example.playlistmarket.core.ui.BindingFragment
+import com.example.playlistmarket.core.ui.PlaybackButtonView
 import com.example.playlistmarket.databinding.FragmentMusicPlayerBinding
 import com.example.playlistmarket.medialibrary.domain.models.Playlist
 import com.example.playlistmarket.player.ui.viewmodel.AddTrackInPlaylistState
@@ -74,13 +75,16 @@ class MusicPlayerFragment : BindingFragment<FragmentMusicPlayerBinding>() {
                 is State.Playing -> {
                     showPauseButton()
                     binding.textViewCurrentTimeOfTrack.text = it.timeOfTrack
+                    Log.d("Hunting", "initViewModels: Playing(${it.timeOfTrack}")
                 }
                 is State.ReadyToPlay -> {
                     showPlayButton()
                     binding.textViewCurrentTimeOfTrack.text = it.timeOfTrack
+                    Log.d("Hunting", "initViewModels: ReadyToPlay")
                 }
                 is State.Pause -> {
                     showPlayButton()
+                    Log.d("Hunting", "initViewModels: Pause")
                 }
             }
         }
@@ -142,7 +146,7 @@ class MusicPlayerFragment : BindingFragment<FragmentMusicPlayerBinding>() {
         }
     }
     private fun initButtonPlay() {
-        binding.buttonPlay.setOnClickListener {
+        binding.customButtonPlay.setOnClickListener { view ->
             viewModel.onPlayPauseButtonClick()
         }
     }
@@ -224,11 +228,11 @@ class MusicPlayerFragment : BindingFragment<FragmentMusicPlayerBinding>() {
     }
 
     private fun showPauseButton() {
-        binding.buttonPlay.setImageResource(R.drawable.ic_pause)
+        binding.customButtonPlay.state = PlaybackButtonView.State.PAUSE
     }
 
     private fun showPlayButton() {
-        binding.buttonPlay.setImageResource(R.drawable.ic_play)
+        binding.customButtonPlay.state = PlaybackButtonView.State.PLAY
     }
 
     private fun updateTrackInformationUI(track: Track) {

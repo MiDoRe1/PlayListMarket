@@ -9,4 +9,5 @@
     <dimen name="default_rounded_corner_of_track_image_wide">8dp</dimen>
     <dimen name="default_padding_between_elements_in_row">10dp</dimen>
     <dimen name="default_rounded_corner_of_playlist_image">8dp</dimen>
+    <dimen name="min_size">100dp</dimen>
 </resources>
